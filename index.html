@@ -1906,8 +1906,19 @@ function JunbanView() {
   const [apiKey, setApiKey]       = React.useState(() => localStorage.getItem("anthropic_api_key") || "");
   const [showApiKey, setShowApiKey] = React.useState(false);
   const [apiKeyInput, setApiKeyInput] = React.useState("");
+  const [goalHistory, setGoalHistory] = React.useState(() => {
+    try { return JSON.parse(storage.get("junban_goal_history") || "[]"); } catch { return []; }
+  });
 
   const storageKey = `junban:${weekStart}`;
+
+  const commitGoalHistory = (text) => {
+    const t = text?.trim();
+    if (!t) return;
+    const next = [t, ...goalHistory.filter(g => g !== t)].slice(0, 30);
+    setGoalHistory(next);
+    try { storage.set("junban_goal_history", JSON.stringify(next)); } catch (e) {}
+  };
 
   React.useEffect(() => {
     try {
@@ -2176,10 +2187,14 @@ function JunbanView() {
               <SL label="個人目標" />
 
               {/* 目標記述欄 */}
-              <input type="text" value={personal.goalText}
+              <input type="text" value={personal.goalText} list="goalHistoryList"
                 onChange={e => updatePersonal({ goalText: e.target.value })}
+                onBlur={e => commitGoalHistory(e.target.value)}
                 placeholder="今週の個人目標を入力"
                 style={{ width: "100%", border: "1px solid #e0e0e0", borderRadius: 8, padding: "10px 12px", fontSize: 12, outline: "none", boxSizing: "border-box", fontFamily: "inherit", color: "#111", marginBottom: 8 }} />
+              <datalist id="goalHistoryList">
+                {goalHistory.map(g => <option key={g} value={g} />)}
+              </datalist>
 
               {/* 数値入力 */}
               <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
