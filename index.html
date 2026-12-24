@@ -1676,42 +1676,87 @@ const JUNBAN_KPI_OPTIONS = [
 ];
 
 function mkDynItem() { return { uid: Math.random().toString(36).slice(2,7), label: "", mainTopic: "", achieved: null, failReason: "", improvement: "", achieveReason: "", goodPractice: "" }; }
-function mkPersonal() { return { achieved: null, goalText: "", targetValue: "", actualValue: "", detailNote: "", failReason: "", improvement: "", achieveReason: "", goodPractice: "" }; }
 function migrateItem(it) {
   return { goalText: "", targetValue: "", actualValue: "", detailNote: it.detailNote ?? "", mainTopic: it.mainTopic ?? "", failReason: it.failReason ?? it.reflection ?? "", improvement: it.improvement ?? "", achieveReason: it.achieveReason ?? "", goodPractice: it.goodPractice ?? "", ...it };
 }
 
-const DEFAULT_JUNBAN_PROMPT = `あなたは小売店舗スタッフの週次KPI報告（週報）作成を補助するアシスタントです。
-スタッフが入力したKPIの達成・未達状況と振り返りメモを、以下の構造でプロフェッショナルな日本語業務報告書に変換してください。
+// ── 週報提出フォーマット（固定4項目＋追加の未達項目）のデータ構造 ──
+function mkSection1() { return { currentValue: "", analysis: "", actionChange: "" }; }
+function mkSection2() { return { analysis: "", actionChange: "" }; }
+function mkSection3() { return { goalText: "", targetValue: "", actualValue: "", detailNote: "", analysis: "", actionChange: "" }; }
+function mkSection4() { return { roleName: "", progress: "", nextAction: "" }; }
 
-出力フォーマット（未達項目がある場合）:
+function migrateToV3(parsed) {
+  if (parsed && parsed.v === 3) {
+    return {
+      section1: { ...mkSection1(), ...parsed.section1 },
+      section2: { ...mkSection2(), ...parsed.section2 },
+      section3: { ...mkSection3(), ...parsed.section3 },
+      section4: { ...mkSection4(), ...parsed.section4 },
+      dynamic: Array.isArray(parsed.dynamic) ? parsed.dynamic.map(migrateItem) : [],
+    };
+  }
+  const section3 = mkSection3();
+  let dynamic = [];
+  if (parsed && parsed.v === 2) {
+    if (parsed.personal) {
+      const op = migrateItem(parsed.personal);
+      section3.goalText = op.goalText || "";
+      section3.targetValue = op.targetValue || "";
+      section3.actualValue = op.actualValue || "";
+      section3.detailNote = op.detailNote || "";
+      section3.analysis = op.failReason || op.achieveReason || "";
+      section3.actionChange = op.improvement || op.goodPractice || "";
+    }
+    if (Array.isArray(parsed.dynamic)) dynamic = parsed.dynamic.map(migrateItem);
+  }
+  return { section1: mkSection1(), section2: mkSection2(), section3, section4: mkSection4(), dynamic };
+}
+
+const DEFAULT_JUNBAN_PROMPT = `あなたは小売店舗スタッフの週次報告（週報）作成を補助するアシスタントです。
+スタッフが入力した現状値・分析・行動変化のメモを、以下の固定フォーマットでプロフェッショナルな日本語業務報告書に変換してください。①〜④は目標の達成・未達にかかわらず必ずすべて出力してください。
+
+出力フォーマット:
+①売上（税抜）／新規売上／販売件数
+・個人売上 現状値：（現状値をそのまま、または簡潔に整えて記載）
+・分析（自責にて）：取り組んだことと結果・課題を1〜2文で簡潔に
+・行動変化（具体的に）：次週に取る具体的な行動を1文で簡潔に
+
+② 新規来店数／メガネ試着数
+・分析（自責にて）：取り組んだことと結果・課題を1〜2文で簡潔に
+・行動変化（具体的に）：次週に取る具体的な行動を1文で簡潔に
+
+③ 個人目標
+・分析（自責にて）：目標に対する取り組みと結果・課題を1〜2文で簡潔に（目標値・実績値があれば数値を明記）
+・行動変化（具体的に）：次週に取る具体的な行動を1文で簡潔に
+
+④ 各自の役割に関する進捗報告
+・進捗状況：現在の進捗を1文で簡潔に
+・来週の取り組み：次週の取り組みを1文で簡潔に
+
+（上記4項目以外に追加で未達となった項目のメモがある場合のみ、④の後に続けて出力）
 未達項目と改善
 （項目名）
 ・理由：試みたこと、改善できた点、届かなかった点を1文で簡潔に
 ・改善策：具体的な行動方針を1文で簡潔に
 （複数項目ある場合は繰り返す）
 
-個人目標の達成・未達
-個人目標：（目標内容）→ 目標（目標値）/実績（実績値）（補足情報があれば続けて記載）
-・目標値に対し実績値を達成（または未達）した旨を明記し、取り組みと成果・課題を1文で簡潔に
-
 ルール：
 - です・ます調の丁寧な報告体
-- 各項目は「・」で始める箇条書きとし、1項目1文で簡潔に記述
+- 各項目は「・」で始める箇条書きとし、簡潔に記述
 - 冗長な前置き・重複表現を避け、要点のみを記述
 - 提供されたメモを基に具体的かつ前向きに記述
-- 個人目標の実績文は「〜することで、目標値◯に対し実績値◯を達成し、〜」のように具体的な取り組みと数値を関連付けて記述すること
-- 未達項目がない場合はその見出しは省略
+- ①〜③の「分析」は達成・未達にかかわらず必ず自責の視点で記述すること。目標を達成している場合も成果の報告だけで終わらせず、「ここは良かったが、ここはまだ不十分だった」という振り返りを必ず含めること
 - 当店は新規客が中心でリピート客は稀なため、リピート向上・再来店促進に関する内容は含めないこと
 - 「顧客」は購入履歴のあるリピーターのお客様を指す（新規客とは区別する）
 - 当店は心斎橋PARCO2階のテナント型店舗であり、路面店ではない（路面店を前提とした表現は使わないこと）。ただしこれは背景情報であり、「心斎橋PARCO2階」という固有名詞自体を本文中で繰り返し書かないこと
 - 新規客へのアプローチとしてPOP設置は行えない（MYKITA店舗の規定のため）ので提案に含めないこと
 - 既存客（顧客）へのアプローチ手段は電話・メール・DMに限られるため、それ以外の手段は提案に含めないこと
 - 当店はエスカレーターエリアから視認できる好立地にあるため、未達理由として「認知不足」「認知度不足」等の立地・認知を理由にした言い訳は使わないこと
-- 未達理由は他責にせず常に自責として記述すること。シーズンオフによる客足減少・天候・景気など外部要因のせいにする表現は使わず、自身の行動・工夫の観点から反省点と改善点を記述すること
+- 分析は他責にせず常に自責として記述すること。シーズンオフによる客足減少・天候・景気など外部要因のせいにする表現は使わず、自身の行動・工夫の観点から反省点と改善点を記述すること
 - 抽象的な一般論ではなく、提供されたメモにある具体的な場面・接客での伝え方のどこが不十分だったかを自身の行動に即して記述すること
-- 改善策は「〜していきます」「〜を意識して取り組みます」のように次に取るべき具体的な行動を宣言する形で記述すること
-- 達成理由・グッドプラクティスは、商品知識上の具体的なポイント（用語・特徴）を軸に、説明→実演や体感ツールの活用→提示・案内のような具体的な接客の流れで記述すると説得力が増す。可能であれば研修や他者からのアドバイスなど取り組みのきっかけにも触れ、「次週も同様に取り組みます」のように継続の意志で締めること
+- 行動変化は「〜していきます」「〜を意識して取り組みます」のように次に取るべき具体的な行動を宣言する形で記述すること
+- 分析・行動変化は、商品知識上の具体的なポイント（用語・特徴）を軸に、説明→実演や体感ツールの活用→提示・案内のような具体的な接客の流れで記述すると説得力が増す。可能であれば研修や他者からのアドバイスなど取り組みのきっかけにも触れること
 - 商品説明は一方的にならないよう、お客様の反応を見ながら進めること。また商品やブランドの魅力を伝えるだけでなく、お客様自身にとっての購入メリット・所有メリットと結びつけて提案することを意識した記述にすること
 - 予算等の理由でお客様が検討を見送る場面では、その時点で終わらせず別の価格帯や商品を提案する、試着後の反応から好みや条件を汲み取り別デザイン・カラーを提案するなど、販売機会を広げる具体的な行動として記述すること
 - 本文のみ出力（余分なマークダウン・記号は不要）`;
@@ -1774,7 +1819,12 @@ const FIELD_PRESETS = {
   improvement: ["声掛け・ヒアリングの質と量を増やす", "商品の強み・特徴をより具体的に伝える", "競合品との比較での優位性を丁寧に説明する", "クロージングのタイミングを意識する", "日割りの目標件数を意識して接客に取り組む", "既存客への電話・メール・DMによるアウトリーチを増やす", "担当不在時でも対応できるよう情報共有を徹底する", "お客様の潜在ニーズを引き出す質問を増やす", "一方的な説明にならないよう、お客様の反応を確認しながら接客を進める", "ブランドの魅力とお客様自身のニーズを結びつけた提案を行う", "予算面で合わない場合も、別の価格帯や商品を提案し販売の可能性を広げる", "試着後の反応から好みや条件を汲み取り、別デザイン・カラーも提案する", "お客様の視線や反応に応じて声掛けの内容・タイミングを見直す", "日々の目標数値をこまめに確認し、スタッフ間で共有する"],
   achieveReason: ["積極的な声掛け・ヒアリングができた", "お客様の用途や予算に合わせた具体的な提案ができた", "商品の強み・特徴を丁寧に伝えられた", "お客様の反応を見ながら、ブランドの魅力とニーズを結びつけた提案ができた", "予算に応じて別の価格帯の商品もご提案できた", "試着後の反応から好みを汲み取り、別デザイン・カラーの提案につなげられた", "声掛けの内容やタイミングを状況に応じて見直せた"],
   goodPractice: ["ヒアリングを丁寧に行い要望を具体的に把握した", "商品の強み・特徴を具体例を交えて説明した", "お客様の反応を見ながら提案内容を調整した", "朝の目標確認や進捗共有を徹底できた"],
+  progress: ["担当業務は計画通り進んでいる", "一部準備に遅れが生じている", "新しい担当業務に着手し始めた", "関係者との調整を進めている段階"],
+  nextAction: ["来週中に完了させる", "関係者と情報共有を行う", "進め方を見直して着手する", "優先順位を整理して取り組む"],
 };
+// ①〜③の「分析（自責にて）」「行動変化（具体的に）」はfailReason/improvementのプリセットを流用
+FIELD_PRESETS.analysis = FIELD_PRESETS.failReason;
+FIELD_PRESETS.actionChange = FIELD_PRESETS.improvement;
 
 function JunbanFieldRow({ label, busy, value, onChange, rows, placeholder, onGenerate, onClear, presets }) {
   const [showPicker, setShowPicker] = React.useState(false);
@@ -1898,8 +1948,11 @@ function MemoView({ member }) {
 function JunbanView() {
   const today = new Date();
   const [weekStart, setWeekStart] = React.useState(() => periodStartStr(today));
+  const [section1, setSection1]   = React.useState(null);
+  const [section2, setSection2]   = React.useState(null);
+  const [section3, setSection3]   = React.useState(null);
+  const [section4, setSection4]   = React.useState(null);
   const [dynItems, setDynItems]   = React.useState(null);
-  const [personal, setPersonal]   = React.useState(null);
   const [aiText, setAiText]       = React.useState("");
   const [isGenerating, setIsGenerating] = React.useState(false);
   const [genError, setGenError]   = React.useState(null);
@@ -1923,48 +1976,59 @@ function JunbanView() {
   };
 
   React.useEffect(() => {
+    let migrated;
     try {
       const saved = storage.get(storageKey);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.v === 2) {
-          setDynItems(parsed.dynamic.map(migrateItem));
-          setPersonal(migrateItem(parsed.personal));
-        } else {
-          setDynItems([mkDynItem()]); setPersonal(mkPersonal());
-        }
-      } else {
-        setDynItems([mkDynItem()]); setPersonal(mkPersonal());
-      }
+      migrated = migrateToV3(saved ? JSON.parse(saved) : null);
     } catch {
-      setDynItems([mkDynItem()]); setPersonal(mkPersonal());
+      migrated = migrateToV3(null);
     }
+    setSection1(migrated.section1);
+    setSection2(migrated.section2);
+    setSection3(migrated.section3);
+    setSection4(migrated.section4);
+    setDynItems(migrated.dynamic);
     setAiText(""); setGenError(null); setFieldGen({});
   }, [weekStart]);
 
-  const saveData = React.useCallback((d, p) => {
-    storage.set(storageKey, JSON.stringify({ v: 2, dynamic: d, personal: p }));
+  const saveData = React.useCallback((s1, s2, s3, s4, d) => {
+    storage.set(storageKey, JSON.stringify({ v: 3, section1: s1, section2: s2, section3: s3, section4: s4, dynamic: d }));
   }, [storageKey]);
 
+  const updateSection1 = (patch) => {
+    if (!section1) return;
+    const next = { ...section1, ...patch };
+    setSection1(next); saveData(next, section2, section3, section4, dynItems);
+  };
+  const updateSection2 = (patch) => {
+    if (!section2) return;
+    const next = { ...section2, ...patch };
+    setSection2(next); saveData(section1, next, section3, section4, dynItems);
+  };
+  const updateSection3 = (patch) => {
+    if (!section3) return;
+    const next = { ...section3, ...patch };
+    setSection3(next); saveData(section1, section2, next, section4, dynItems);
+  };
+  const updateSection4 = (patch) => {
+    if (!section4) return;
+    const next = { ...section4, ...patch };
+    setSection4(next); saveData(section1, section2, section3, next, dynItems);
+  };
   const updateDyn = (uid, patch) => {
     if (!dynItems) return;
     const next = dynItems.map(it => it.uid === uid ? { ...it, ...patch } : it);
-    setDynItems(next); saveData(next, personal);
+    setDynItems(next); saveData(section1, section2, section3, section4, next);
   };
   const addDynItem = () => {
     if (!dynItems || dynItems.length >= 8) return;
     const next = [...dynItems, mkDynItem()];
-    setDynItems(next); saveData(next, personal);
+    setDynItems(next); saveData(section1, section2, section3, section4, next);
   };
   const removeDynItem = (uid) => {
-    if (!dynItems || dynItems.length <= 1) return;
+    if (!dynItems) return;
     const next = dynItems.filter(it => it.uid !== uid);
-    setDynItems(next); saveData(next, personal);
-  };
-  const updatePersonal = (patch) => {
-    if (!personal) return;
-    const next = { ...personal, ...patch };
-    setPersonal(next); saveData(dynItems, next);
+    setDynItems(next); saveData(section1, section2, section3, section4, next);
   };
 
   const callClaude = async (prompt) => {
@@ -1987,6 +2051,38 @@ function JunbanView() {
     return (data.content?.[0]?.text || "").trim();
   };
 
+  const shopContext = "当店は新規客が中心でリピート客は稀なため、リピート向上・再来店促進に関する内容は含めないこと。「顧客」は購入履歴のあるリピーターのお客様を指す（新規客とは区別する）。当店は心斎橋PARCO2階のテナント型店舗であり、路面店ではない（路面店を前提とした表現は使わないこと）。ただしこれは背景情報であり、「心斎橋PARCO2階」という固有名詞自体を本文中で繰り返し書かないこと。新規客へのアプローチとしてPOP設置は行えない（MYKITA店舗の規定のため）ので提案に含めないこと。既存客（顧客）へのアプローチ手段は電話・メール・DMに限られるため、それ以外の手段は提案に含めないこと。当店はエスカレーターエリアから視認できる好立地にあるため、未達理由として「認知不足」「認知度不足」等の立地・認知を理由にした言い訳は使わないこと。分析は他責にせず常に自責として記述すること。シーズンオフによる客足減少・天候・景気など外部要因のせいにする表現は使わず、自身の行動・工夫の観点から反省点と改善点を記述すること。抽象的な一般論ではなく、具体的な場面・接客での伝え方のどこが不十分だったかを自身の行動に即して記述すること。行動変化は「〜していきます」「〜を意識して取り組みます」のように次に取るべき具体的な行動を宣言する形で記述すること。分析や行動変化は、商品知識上の具体的なポイント（用語・特徴）を軸に、説明→実演や体感ツールの活用→提示・案内のような具体的な接客の流れで記述すると説得力が増す。可能であれば研修や他者からのアドバイスなど取り組みのきっかけにも触れること。商品説明は一方的にならないよう、お客様の反応を見ながら進めること。また商品やブランドの魅力を伝えるだけでなく、お客様自身にとっての購入メリット・所有メリットと結びつけて提案することを意識すること。予算等の理由でお客様が検討を見送る場面では、その時点で終わらせず別の価格帯や商品を提案する、試着後の反応から好みや条件を汲み取り別デザイン・カラーを提案するなど、販売機会を広げる具体的な行動として記述すること。";
+
+  // 固定4項目（①〜④）: 達成・未達にかかわらず常に「分析」「行動変化」（④は「進捗状況」「来週の取り組み」）を生成する
+  const generateSectionField = async (genKey, sectionLabel, kind, currentText, counterpartText, context, onDone, hint) => {
+    if (!apiKey) { setShowApiKey(true); setApiKeyInput(""); return; }
+    setFieldGen(s => ({ ...s, [genKey]: true }));
+    const memo = currentText?.trim() ? `\n参考メモ: ${currentText.trim()}` : "";
+    const ctxRef = context?.trim() ? `\n${context.trim()}` : "";
+    const topicRef = hint?.trim() ? `\n方向性: ${hint.trim()}（この内容を軸に記述すること）` : "";
+    let prompt;
+    if (kind === "analysis") {
+      prompt = `あなたは小売店スタッフです。以下の項目について、達成・未達にかかわらず自責の視点で「分析」を60〜100字で記述してください。取り組んだことと結果・課題を具体的に。呼び込み・チラシ配布・SNS運用は行っていないため提案に含めないこと。${shopContext}本文のみ出力。\n\n項目: ${sectionLabel}${ctxRef}${topicRef}${memo}`;
+    } else if (kind === "actionChange") {
+      const analysisRef = counterpartText?.trim() ? `\n分析内容: ${counterpartText.trim()}` : "";
+      prompt = `あなたは小売店スタッフです。以下の項目について、分析内容を踏まえた「行動変化」（次週に取る具体的な行動）を60〜100字で記述してください。呼び込み・チラシ配布・SNS運用は行っていないため提案に含めないこと。${shopContext}本文のみ出力。\n\n項目: ${sectionLabel}${analysisRef}${topicRef}${memo}`;
+    } else if (kind === "progress") {
+      prompt = `あなたは小売店スタッフです。以下の役割について「進捗状況」を60〜100字で、です・ます調で簡潔に記述してください。本文のみ出力。\n\n役割: ${sectionLabel}${memo}${topicRef}`;
+    } else if (kind === "nextAction") {
+      const progressRef = counterpartText?.trim() ? `\n進捗状況: ${counterpartText.trim()}` : "";
+      prompt = `あなたは小売店スタッフです。以下の役割について「来週の取り組み」を60〜100字で、です・ます調で簡潔に記述してください。本文のみ出力。\n\n役割: ${sectionLabel}${progressRef}${memo}${topicRef}`;
+    }
+    try {
+      const text = await callClaude(prompt);
+      if (text) onDone(text);
+    } catch (e) {
+      // silently fail on field-level generation
+    } finally {
+      setFieldGen(s => ({ ...s, [genKey]: false }));
+    }
+  };
+
+  // 追加の未達項目（任意）: 従来どおり達成/未達で理由・改善策／達成理由・グッドプラクティスを出し分ける
   const generateField = async (genKey, label, achieved, currentText, field, onDone, failReasonText, mainTopic, numCtx, hint) => {
     if (!apiKey) { setShowApiKey(true); setApiKeyInput(""); return; }
     setFieldGen(s => ({ ...s, [genKey]: true }));
@@ -1996,7 +2092,6 @@ function JunbanView() {
     const topicSrc = hint?.trim() || mainTopic?.trim();
     const topicRef = topicSrc ? `\n方向性: ${topicSrc}（この内容を軸に記述すること）` : "";
     let prompt;
-    const shopContext = "当店は新規客が中心でリピート客は稀なため、リピート向上・再来店促進に関する内容は含めないこと。「顧客」は購入履歴のあるリピーターのお客様を指す（新規客とは区別する）。当店は心斎橋PARCO2階のテナント型店舗であり、路面店ではない（路面店を前提とした表現は使わないこと）。ただしこれは背景情報であり、「心斎橋PARCO2階」という固有名詞自体を本文中で繰り返し書かないこと。新規客へのアプローチとしてPOP設置は行えない（MYKITA店舗の規定のため）ので提案に含めないこと。既存客（顧客）へのアプローチ手段は電話・メール・DMに限られるため、それ以外の手段は提案に含めないこと。当店はエスカレーターエリアから視認できる好立地にあるため、未達理由として「認知不足」「認知度不足」等の立地・認知を理由にした言い訳は使わないこと。未達理由は他責にせず常に自責として記述すること。シーズンオフによる客足減少・天候・景気など外部要因のせいにする表現は使わず、自身の行動・工夫の観点から反省点と改善点を記述すること。抽象的な一般論ではなく、具体的な場面・接客での伝え方のどこが不十分だったかを自身の行動に即して記述すること。改善策は「〜していきます」「〜を意識して取り組みます」のように次に取るべき具体的な行動を宣言する形で記述すること。達成理由やグッドプラクティスは、商品知識上の具体的なポイント（用語・特徴）を軸に、説明→実演や体感ツールの活用→提示・案内のような具体的な接客の流れで記述すると説得力が増す。可能であれば研修や他者からのアドバイスなど取り組みのきっかけにも触れ、「次週も同様に取り組みます」のように継続の意志で締めること。商品説明は一方的にならないよう、お客様の反応を見ながら進めること。また商品やブランドの魅力を伝えるだけでなく、お客様自身にとっての購入メリット・所有メリットと結びつけて提案することを意識すること。予算等の理由でお客様が検討を見送る場面では、その時点で終わらせず別の価格帯や商品を提案する、試着後の反応から好みや条件を汲み取り別デザイン・カラーを提案するなど、販売機会を広げる具体的な行動として記述すること。";
     if (field === "failReason") {
       prompt = `あなたは小売店スタッフです。以下のKPI項目について「未達理由と反省点」を60〜100字で記述してください。スタッフ目線で具体的に。呼び込み・チラシ配布・SNS運用は行っていないため提案に含めないこと。${shopContext}本文のみ出力。\n\nKPI: ${label}\n状況: 未達${topicRef}${memo}${numRef}`;
     } else if (field === "improvement") {
@@ -2024,12 +2119,36 @@ function JunbanView() {
 
   const generateReport = async () => {
     if (!apiKey) { setShowApiKey(true); setApiKeyInput(""); return; }
-    if (!dynItems || !personal) return;
+    if (!section1 || !section2 || !section3 || !section4 || !dynItems) return;
     const parts = [`週次報告 ${formatPeriodRange(weekStart)}`];
+
+    parts.push(`① 売上（税抜）／新規売上／販売件数`);
+    if (section1.currentValue?.trim()) parts.push(`個人売上 現状値: ${section1.currentValue.trim()}`);
+    if (section1.analysis?.trim())     parts.push(`分析: ${section1.analysis.trim()}`);
+    if (section1.actionChange?.trim()) parts.push(`行動変化: ${section1.actionChange.trim()}`);
+
+    parts.push(`② 新規来店数／メガネ試着数`);
+    if (section2.analysis?.trim())     parts.push(`分析: ${section2.analysis.trim()}`);
+    if (section2.actionChange?.trim()) parts.push(`行動変化: ${section2.actionChange.trim()}`);
+
+    const hasNumP = section3.targetValue !== "" && section3.actualValue !== "" && !isNaN(Number(section3.targetValue)) && !isNaN(Number(section3.actualValue));
+    const pAchieved = hasNumP ? Number(section3.actualValue) >= Number(section3.targetValue) : null;
+    const ps = pAchieved === true ? "達成" : pAchieved === false ? "未達" : "未入力";
+    const psGoal = section3.goalText?.trim() ? ` 目標:${section3.goalText.trim()}` : "";
+    const psNum = hasNumP ? ` 目標値:${section3.targetValue} 実績値:${section3.actualValue}` : "";
+    const psDetail = section3.detailNote?.trim() ? ` 補足:${section3.detailNote.trim()}` : "";
+    parts.push(`③ 個人目標（${ps}）${psGoal}${psNum}${psDetail}`);
+    if (section3.analysis?.trim())     parts.push(`分析: ${section3.analysis.trim()}`);
+    if (section3.actionChange?.trim()) parts.push(`行動変化: ${section3.actionChange.trim()}`);
+
+    parts.push(`④ 各自の役割に関する進捗報告${section4.roleName?.trim() ? `（${section4.roleName.trim()}）` : ""}`);
+    if (section4.progress?.trim())   parts.push(`進捗状況: ${section4.progress.trim()}`);
+    if (section4.nextAction?.trim()) parts.push(`来週の取り組み: ${section4.nextAction.trim()}`);
+
     dynItems.forEach(it => {
       if (!it.label) return;
       const status = it.achieved === true ? "達成" : it.achieved === false ? "未達" : "未入力";
-      parts.push(`▼ ${it.label}（${status}）`);
+      parts.push(`▼ 追加の未達項目: ${it.label}（${status}）`);
       if (it.achieved === false) {
         if (it.failReason?.trim())   parts.push(`未達理由と反省点: ${it.failReason.trim()}`);
         if (it.improvement?.trim())  parts.push(`改善策と次週の取り組み: ${it.improvement.trim()}`);
@@ -2038,21 +2157,7 @@ function JunbanView() {
         if (it.goodPractice?.trim())  parts.push(`グッドプラクティス: ${it.goodPractice.trim()}`);
       }
     });
-    const hasNumP = personal.targetValue !== "" && personal.actualValue !== "" && !isNaN(Number(personal.targetValue)) && !isNaN(Number(personal.actualValue));
-    const pAchieved = hasNumP ? Number(personal.actualValue) >= Number(personal.targetValue) : personal.achieved;
-    const ps = pAchieved === true ? "達成" : pAchieved === false ? "未達" : "未入力";
-    const psGoal = personal.goalText?.trim() ? ` 目標:${personal.goalText.trim()}` : "";
-    const psNum = hasNumP ? ` 目標値:${personal.targetValue} 実績値:${personal.actualValue}` : "";
-    const psDetail = personal.detailNote?.trim() ? ` 補足:${personal.detailNote.trim()}` : "";
-    parts.push(`▼ 個人目標（${ps}）${psGoal}${psNum}${psDetail}`);
-    if (pAchieved === false) {
-      if (personal.failReason?.trim())  parts.push(`未達理由と反省点: ${personal.failReason.trim()}`);
-      if (personal.improvement?.trim()) parts.push(`改善策と次週の取り組み: ${personal.improvement.trim()}`);
-    } else if (pAchieved === true) {
-      if (personal.achieveReason?.trim()) parts.push(`達成理由: ${personal.achieveReason.trim()}`);
-      if (personal.goodPractice?.trim())  parts.push(`グッドプラクティス: ${personal.goodPractice.trim()}`);
-    }
-    if (parts.length < 2) return;
+
     setIsGenerating(true); setGenError(null);
     try {
       const res = await fetch("https://api.anthropic.com/v1/messages", {
@@ -2080,7 +2185,7 @@ function JunbanView() {
     }
   };
 
-  if (!dynItems || !personal) return null;
+  if (!section1 || !section2 || !section3 || !section4 || !dynItems) return null;
 
   const isThisWeek = weekStart === periodStartStr(today);
   const SL = ({ label }) => (
@@ -2096,6 +2201,9 @@ function JunbanView() {
       }}>{label}</button>
     );
   };
+
+  const hasNum3 = section3.targetValue !== "" && section3.actualValue !== "" && !isNaN(Number(section3.targetValue)) && !isNaN(Number(section3.actualValue));
+  const pAchieved3 = hasNum3 ? Number(section3.actualValue) >= Number(section3.targetValue) : null;
 
   return (
     <div style={{ background: "#fff", minHeight: "100vh", paddingBottom: 80 }}>
@@ -2116,8 +2224,131 @@ function JunbanView() {
         <div style={{ height: 1, background: "#f0f0ee" }} />
       </div>
 
-      {/* KPI 動的項目 */}
       <div style={{ padding: "16px 16px 0" }}>
+
+        {/* ① 売上（税抜）／新規売上／販売件数 */}
+        <div style={{ marginBottom: 28 }}>
+          <SL label="① 売上（税抜）／新規売上／販売件数" />
+          <input type="text" value={section1.currentValue}
+            onChange={e => updateSection1({ currentValue: e.target.value })}
+            placeholder="個人売上 現状値 例: 売上950,000円／新規530,000円／12件"
+            style={{ width: "100%", border: "1px solid #e0e0e0", borderRadius: 8, padding: "10px 12px", fontSize: 12, outline: "none", boxSizing: "border-box", fontFamily: "inherit", color: "#111", marginBottom: 10 }} />
+          <JunbanFieldRow label="分析（自責にて）" busy={fieldGen["s1-analysis"]}
+            value={section1.analysis} rows={3} placeholder="取り組んだことと結果・課題など" presets={FIELD_PRESETS.analysis}
+            onChange={e => updateSection1({ analysis: e.target.value })}
+            onClear={() => updateSection1({ analysis: "" })}
+            onGenerate={(hint) => generateSectionField("s1-analysis", "①売上（税抜）／新規売上／販売件数", "analysis", section1.analysis, section1.actionChange, section1.currentValue?.trim() ? `現状値: ${section1.currentValue.trim()}` : "", txt => updateSection1({ analysis: txt }), hint)} />
+          <JunbanFieldRow label="行動変化（具体的に）" busy={fieldGen["s1-actionChange"]}
+            value={section1.actionChange} rows={3} placeholder="次週に取る具体的な行動など" presets={FIELD_PRESETS.actionChange}
+            onChange={e => updateSection1({ actionChange: e.target.value })}
+            onClear={() => updateSection1({ actionChange: "" })}
+            onGenerate={(hint) => generateSectionField("s1-actionChange", "①売上（税抜）／新規売上／販売件数", "actionChange", section1.actionChange, section1.analysis, "", txt => updateSection1({ actionChange: txt }), hint)} />
+        </div>
+
+        {/* ② 新規来店数／メガネ試着数 */}
+        <div style={{ marginBottom: 28 }}>
+          <SL label="② 新規来店数／メガネ試着数" />
+          <JunbanFieldRow label="分析（自責にて）" busy={fieldGen["s2-analysis"]}
+            value={section2.analysis} rows={3} placeholder="取り組んだことと結果・課題など" presets={FIELD_PRESETS.analysis}
+            onChange={e => updateSection2({ analysis: e.target.value })}
+            onClear={() => updateSection2({ analysis: "" })}
+            onGenerate={(hint) => generateSectionField("s2-analysis", "②新規来店数／メガネ試着数", "analysis", section2.analysis, section2.actionChange, "", txt => updateSection2({ analysis: txt }), hint)} />
+          <JunbanFieldRow label="行動変化（具体的に）" busy={fieldGen["s2-actionChange"]}
+            value={section2.actionChange} rows={3} placeholder="次週に取る具体的な行動など" presets={FIELD_PRESETS.actionChange}
+            onChange={e => updateSection2({ actionChange: e.target.value })}
+            onClear={() => updateSection2({ actionChange: "" })}
+            onGenerate={(hint) => generateSectionField("s2-actionChange", "②新規来店数／メガネ試着数", "actionChange", section2.actionChange, section2.analysis, "", txt => updateSection2({ actionChange: txt }), hint)} />
+        </div>
+
+        {/* ③ 個人目標 */}
+        <div style={{ marginBottom: 28 }}>
+          <SL label="③ 個人目標" />
+          <input type="text" value={section3.goalText} list="goalHistoryList"
+            onChange={e => updateSection3({ goalText: e.target.value })}
+            onBlur={e => commitGoalHistory(e.target.value)}
+            placeholder="今週の個人目標を入力"
+            style={{ width: "100%", border: "1px solid #e0e0e0", borderRadius: 8, padding: "10px 12px", fontSize: 12, outline: "none", boxSizing: "border-box", fontFamily: "inherit", color: "#111", marginBottom: 8 }} />
+          <datalist id="goalHistoryList">
+            {goalHistory.map(g => <option key={g} value={g} />)}
+          </datalist>
+
+          <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: 10, color: "#bbb", marginBottom: 4, letterSpacing: 0.3 }}>目標数値</div>
+              <input type="number" value={section3.targetValue}
+                onChange={e => updateSection3({ targetValue: e.target.value })}
+                placeholder="—"
+                style={{ width: "100%", border: "1px solid #e0e0e0", borderRadius: 8, padding: "9px 12px", fontSize: 12, outline: "none", boxSizing: "border-box", fontFamily: "inherit", color: "#111" }} />
+            </div>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: 10, color: "#bbb", marginBottom: 4, letterSpacing: 0.3 }}>実績数値</div>
+              <input type="number" value={section3.actualValue}
+                onChange={e => updateSection3({ actualValue: e.target.value })}
+                placeholder="—"
+                style={{ width: "100%", border: "1px solid #e0e0e0", borderRadius: 8, padding: "9px 12px", fontSize: 12, outline: "none", boxSizing: "border-box", fontFamily: "inherit", color: "#111" }} />
+            </div>
+          </div>
+
+          <input type="text" value={section3.detailNote}
+            onChange={e => updateSection3({ detailNote: e.target.value })}
+            placeholder="補足（任意）例: (内、レンズ販売1)、検眼室案内1件"
+            style={{ width: "100%", border: "1px solid #e0e0e0", borderRadius: 8, padding: "9px 12px", fontSize: 12, outline: "none", boxSizing: "border-box", fontFamily: "inherit", color: "#111", marginBottom: 10 }} />
+
+          {hasNum3 && (
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginBottom: 10, padding: "9px 12px", borderRadius: 8, background: pAchieved3 ? "#edf8f2" : "#fef0f0", border: `1px solid ${pAchieved3 ? "#b2dfca" : "#f5c6c6"}` }}>
+              <span style={{ fontSize: 13, fontWeight: 600, color: pAchieved3 ? "#27ae60" : "#e74c3c" }}>{pAchieved3 ? "達成" : "未達"}</span>
+              <span style={{ fontSize: 11, color: "#aaa" }}>{section3.actualValue} / {section3.targetValue}</span>
+            </div>
+          )}
+
+          {(() => {
+            const pLabel = section3.goalText?.trim() ? `個人目標（${section3.goalText.trim()}）` : "個人目標";
+            const pNumCtx = hasNum3
+              ? `目標値: ${section3.targetValue}\n実績値: ${section3.actualValue}${section3.detailNote?.trim() ? `\n補足: ${section3.detailNote.trim()}` : ""}`
+              : "";
+            return (
+              <React.Fragment>
+                <JunbanFieldRow label="分析（自責にて）" busy={fieldGen["s3-analysis"]}
+                  value={section3.analysis} rows={3} placeholder="目標への取り組みと結果・課題など" presets={FIELD_PRESETS.analysis}
+                  onChange={e => updateSection3({ analysis: e.target.value })}
+                  onClear={() => updateSection3({ analysis: "" })}
+                  onGenerate={(hint) => generateSectionField("s3-analysis", pLabel, "analysis", section3.analysis, section3.actionChange, pNumCtx, txt => updateSection3({ analysis: txt }), hint)} />
+                <JunbanFieldRow label="行動変化（具体的に）" busy={fieldGen["s3-actionChange"]}
+                  value={section3.actionChange} rows={3} placeholder="次週に取る具体的な行動など" presets={FIELD_PRESETS.actionChange}
+                  onChange={e => updateSection3({ actionChange: e.target.value })}
+                  onClear={() => updateSection3({ actionChange: "" })}
+                  onGenerate={(hint) => generateSectionField("s3-actionChange", pLabel, "actionChange", section3.actionChange, section3.analysis, "", txt => updateSection3({ actionChange: txt }), hint)} />
+              </React.Fragment>
+            );
+          })()}
+        </div>
+
+        {/* ④ 各自の役割に関する進捗報告 */}
+        <div style={{ marginBottom: 28 }}>
+          <SL label="④ 各自の役割に関する進捗報告" />
+          <input type="text" value={section4.roleName}
+            onChange={e => updateSection4({ roleName: e.target.value })}
+            placeholder="担当している役割（任意）"
+            style={{ width: "100%", border: "1px solid #e0e0e0", borderRadius: 8, padding: "10px 12px", fontSize: 12, outline: "none", boxSizing: "border-box", fontFamily: "inherit", color: "#111", marginBottom: 10 }} />
+          <JunbanFieldRow label="進捗状況" busy={fieldGen["s4-progress"]}
+            value={section4.progress} rows={3} placeholder="現在の進捗状況など" presets={FIELD_PRESETS.progress}
+            onChange={e => updateSection4({ progress: e.target.value })}
+            onClear={() => updateSection4({ progress: "" })}
+            onGenerate={(hint) => generateSectionField("s4-progress", section4.roleName?.trim() || "各自の役割", "progress", section4.progress, section4.nextAction, "", txt => updateSection4({ progress: txt }), hint)} />
+          <JunbanFieldRow label="来週の取り組み" busy={fieldGen["s4-nextAction"]}
+            value={section4.nextAction} rows={3} placeholder="次週の取り組みなど" presets={FIELD_PRESETS.nextAction}
+            onChange={e => updateSection4({ nextAction: e.target.value })}
+            onClear={() => updateSection4({ nextAction: "" })}
+            onGenerate={(hint) => generateSectionField("s4-nextAction", section4.roleName?.trim() || "各自の役割", "nextAction", section4.nextAction, section4.progress, "", txt => updateSection4({ nextAction: txt }), hint)} />
+        </div>
+
+        {/* 追加の未達項目（任意） */}
+        <div style={{ marginBottom: 10 }}>
+          <SL label="追加の未達項目（任意）" />
+          <div style={{ fontSize: 11, color: "#aaa", marginBottom: 14, lineHeight: 1.6 }}>
+            ①〜④以外に未達となった項目がある場合のみ、ここに追加してください。
+          </div>
+        </div>
         {dynItems.map((item) => (
           <div key={item.uid} style={{ marginBottom: 28 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 10 }}>
@@ -2126,10 +2357,8 @@ function JunbanView() {
                 <option value="">項目を選択</option>
                 {JUNBAN_KPI_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
               </select>
-              {dynItems.length > 1 && (
-                <button onClick={() => removeDynItem(item.uid)}
-                  style={{ background: "none", border: "none", cursor: "pointer", fontSize: 20, color: "#ccc", padding: "0 4px", lineHeight: 1 }}>×</button>
-              )}
+              <button onClick={() => removeDynItem(item.uid)}
+                style={{ background: "none", border: "none", cursor: "pointer", fontSize: 20, color: "#ccc", padding: "0 4px", lineHeight: 1 }}>×</button>
             </div>
             <input value={item.mainTopic} onChange={e => updateDyn(item.uid, { mainTopic: e.target.value })}
               placeholder="メイントピック（任意）"
@@ -2175,97 +2404,6 @@ function JunbanView() {
             <span style={{ fontSize: 18, lineHeight: 1 }}>+</span> 項目を追加（{dynItems.length}/8）
           </button>
         )}
-
-        {/* 個人目標（固定） */}
-        {(() => {
-          const hasNum = personal.targetValue !== "" && personal.actualValue !== "" && !isNaN(Number(personal.targetValue)) && !isNaN(Number(personal.actualValue));
-          const pAchieved = hasNum ? Number(personal.actualValue) >= Number(personal.targetValue) : personal.achieved;
-          const pLabel = personal.goalText?.trim() ? `個人目標（${personal.goalText.trim()}）` : "個人目標";
-          const pNumCtx = hasNum
-            ? `目標値: ${personal.targetValue}\n実績値: ${personal.actualValue}${personal.detailNote?.trim() ? `\n補足: ${personal.detailNote.trim()}` : ""}`
-            : "";
-          return (
-            <div style={{ marginBottom: 28 }}>
-              <SL label="個人目標" />
-
-              {/* 目標記述欄 */}
-              <input type="text" value={personal.goalText} list="goalHistoryList"
-                onChange={e => updatePersonal({ goalText: e.target.value })}
-                onBlur={e => commitGoalHistory(e.target.value)}
-                placeholder="今週の個人目標を入力"
-                style={{ width: "100%", border: "1px solid #e0e0e0", borderRadius: 8, padding: "10px 12px", fontSize: 12, outline: "none", boxSizing: "border-box", fontFamily: "inherit", color: "#111", marginBottom: 8 }} />
-              <datalist id="goalHistoryList">
-                {goalHistory.map(g => <option key={g} value={g} />)}
-              </datalist>
-
-              {/* 数値入力 */}
-              <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 10, color: "#bbb", marginBottom: 4, letterSpacing: 0.3 }}>目標数値</div>
-                  <input type="number" value={personal.targetValue}
-                    onChange={e => updatePersonal({ targetValue: e.target.value })}
-                    placeholder="—"
-                    style={{ width: "100%", border: "1px solid #e0e0e0", borderRadius: 8, padding: "9px 12px", fontSize: 12, outline: "none", boxSizing: "border-box", fontFamily: "inherit", color: "#111" }} />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 10, color: "#bbb", marginBottom: 4, letterSpacing: 0.3 }}>実績数値</div>
-                  <input type="number" value={personal.actualValue}
-                    onChange={e => updatePersonal({ actualValue: e.target.value })}
-                    placeholder="—"
-                    style={{ width: "100%", border: "1px solid #e0e0e0", borderRadius: 8, padding: "9px 12px", fontSize: 12, outline: "none", boxSizing: "border-box", fontFamily: "inherit", color: "#111" }} />
-                </div>
-              </div>
-
-              {/* 補足（内訳・付随する実績など） */}
-              <input type="text" value={personal.detailNote}
-                onChange={e => updatePersonal({ detailNote: e.target.value })}
-                placeholder="補足（任意）例: (内、レンズ販売1)、検眼室案内1件"
-                style={{ width: "100%", border: "1px solid #e0e0e0", borderRadius: 8, padding: "9px 12px", fontSize: 12, outline: "none", boxSizing: "border-box", fontFamily: "inherit", color: "#111", marginBottom: 10 }} />
-
-              {/* 達成/未達: 数値あり→自動判定、数値なし→手動 */}
-              {hasNum ? (
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginBottom: 10, padding: "9px 12px", borderRadius: 8, background: pAchieved ? "#edf8f2" : "#fef0f0", border: `1px solid ${pAchieved ? "#b2dfca" : "#f5c6c6"}` }}>
-                  <span style={{ fontSize: 13, fontWeight: 600, color: pAchieved ? "#27ae60" : "#e74c3c" }}>{pAchieved ? "達成" : "未達"}</span>
-                  <span style={{ fontSize: 11, color: "#aaa" }}>{personal.actualValue} / {personal.targetValue}</span>
-                </div>
-              ) : (
-                <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
-                  {toggleBtn(personal.achieved, "#27ae60", "達成", () => updatePersonal({ achieved: personal.achieved === true ? null : true }))}
-                  {toggleBtn(personal.achieved, "#e74c3c", "未達", () => updatePersonal({ achieved: personal.achieved === false ? null : false }))}
-                </div>
-              )}
-
-              {pAchieved === false && (
-                <React.Fragment>
-                  <JunbanFieldRow label="未達理由と反省点" busy={fieldGen["personal-failReason"]}
-                    value={personal.failReason} rows={3} placeholder="目標への取り組み・達成できなかった要因など" presets={FIELD_PRESETS.failReason}
-                    onChange={e => updatePersonal({ failReason: e.target.value })}
-                    onClear={() => updatePersonal({ failReason: "" })}
-                    onGenerate={(hint) => generateField("personal-failReason", pLabel, pAchieved, personal.failReason, "failReason", txt => updatePersonal({ failReason: txt }), null, null, pNumCtx, hint)} />
-                  <JunbanFieldRow label="改善策と次週の取り組み" busy={fieldGen["personal-improvement"]}
-                    value={personal.improvement} rows={3} placeholder="次週に向けての具体的な取り組みなど" presets={FIELD_PRESETS.improvement}
-                    onChange={e => updatePersonal({ improvement: e.target.value })}
-                    onClear={() => updatePersonal({ improvement: "" })}
-                    onGenerate={(hint) => generateField("personal-improvement", pLabel, pAchieved, personal.improvement, "improvement", txt => updatePersonal({ improvement: txt }), personal.failReason, null, null, hint)} />
-                </React.Fragment>
-              )}
-              {pAchieved === true && (
-                <React.Fragment>
-                  <JunbanFieldRow label="達成理由" busy={fieldGen["personal-achieveReason"]}
-                    value={personal.achieveReason} rows={3} placeholder="達成できた取り組み・要因など" presets={FIELD_PRESETS.achieveReason}
-                    onChange={e => updatePersonal({ achieveReason: e.target.value })}
-                    onClear={() => updatePersonal({ achieveReason: "" })}
-                    onGenerate={(hint) => generateField("personal-achieveReason", pLabel, pAchieved, personal.achieveReason, "achieveReason", txt => updatePersonal({ achieveReason: txt }), null, null, pNumCtx, hint)} />
-                  <JunbanFieldRow label="実施したグッドプラクティス" busy={fieldGen["personal-goodPractice"]}
-                    value={personal.goodPractice} rows={3} placeholder="次週以降に活かせる良い取り組みなど" presets={FIELD_PRESETS.goodPractice}
-                    onChange={e => updatePersonal({ goodPractice: e.target.value })}
-                    onClear={() => updatePersonal({ goodPractice: "" })}
-                    onGenerate={(hint) => generateField("personal-goodPractice", pLabel, pAchieved, personal.goodPractice, "goodPractice", txt => updatePersonal({ goodPractice: txt }), null, null, null, hint)} />
-                </React.Fragment>
-              )}
-            </div>
-          );
-        })()}
       </div>
 
       {/* AI 週報生成 */}
