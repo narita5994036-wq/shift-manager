@@ -1718,7 +1718,7 @@ const DEFAULT_JUNBAN_PROMPT = `あなたは小売店舗スタッフの週次報�
 
 出力フォーマット:
 ①売上（税抜）／新規売上／販売件数（達成または未達）
-・個人売上 現状値：売上（税抜）◯円／新規売上◯円／販売件数◯件（客単価◯円）のように数値を整理して記載
+・個人売上 現状値：（月初〜今週時点の対象期間）売上（税抜）◯円／新規売上◯円／販売件数◯件（客単価◯円）のように数値を整理して記載。メモに対象期間が含まれる場合は必ずそのまま明記すること
 ・分析（自責にて）：達成の場合は達成要因とさらに数値を伸ばすための課題を、未達の場合は反省点と課題を1〜2文で簡潔に
 ・行動変化（具体的に）：次週に取る具体的な行動を1文で簡潔に
 
@@ -1784,6 +1784,15 @@ function formatPeriodRange(startStr) {
   const startLabel = `${sy}年${sm}月${sd}日`;
   const endLabel = sy === ey ? `${em}月${ed}日` : `${ey}年${em}月${ed}日`;
   return `${startLabel}(金)〜${endLabel}(木)`;
+}
+
+// 個人売上（月初累計）の対象期間: 週報の対象週の末日（木曜）が属する月の1日〜その末日まで
+function salesPeriodLabel(startStr) {
+  const start = new Date(startStr + "T00:00:00");
+  const end = new Date(start);
+  end.setDate(end.getDate() + 6);
+  const em = end.getMonth() + 1, ed = end.getDate();
+  return `${em}/1〜${em}/${ed}`;
 }
 
 // ── データ移行: 週報の保存キーを月内4分割 → 金曜始まり週に変換 ──
@@ -2128,6 +2137,7 @@ function JunbanView() {
 
     const s1Status = section1.achieved === true ? "達成" : section1.achieved === false ? "未達" : "未入力";
     parts.push(`① 売上（税抜）／新規売上／販売件数（${s1Status}）`);
+    parts.push(`個人売上 現状値 対象期間（月初累計）: ${salesPeriod}`);
     if (section1.amount !== "")        parts.push(`売上（税抜）: ${section1.amount}円`);
     if (section1.newAmount !== "")     parts.push(`新規売上: ${section1.newAmount}円`);
     if (section1.count !== "")         parts.push(`販売件数: ${section1.count}件`);
@@ -2216,7 +2226,9 @@ function JunbanView() {
 
   const hasUnitPrice = section1.amount !== "" && section1.count !== "" && !isNaN(Number(section1.amount)) && !isNaN(Number(section1.count)) && Number(section1.count) > 0;
   const unitPrice = hasUnitPrice ? Math.round(Number(section1.amount) / Number(section1.count)) : null;
+  const salesPeriod = salesPeriodLabel(weekStart);
   const unitPriceCtx = [
+    `対象期間: ${salesPeriod}`,
     section1.amount !== "" ? `売上（税抜）: ${section1.amount}円` : "",
     section1.newAmount !== "" ? `新規売上: ${section1.newAmount}円` : "",
     section1.count !== "" ? `販売件数: ${section1.count}件` : "",
@@ -2247,6 +2259,7 @@ function JunbanView() {
         {/* ① 売上（税抜）／新規売上／販売件数 */}
         <div style={{ marginBottom: 28 }}>
           <SL label="① 売上（税抜）／新規売上／販売件数" />
+          <div style={{ fontSize: 10, color: "#aaa", marginBottom: 10, letterSpacing: 0.3 }}>個人売上 現状値（月初累計）対象期間: {salesPeriod}</div>
           <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 10, color: "#bbb", marginBottom: 4, letterSpacing: 0.3 }}>売上（税抜）</div>
