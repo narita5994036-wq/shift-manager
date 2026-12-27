@@ -1,0 +1,878 @@
+{
+  "正田": {
+    "2027-01-01": {
+      "status": "出勤",
+      "startTime": "09:00",
+      "endTime": "17:00",
+      "breakTime": 60,
+      "memo": "特別休暇"
+    },
+    "2027-01-02": {
+      "status": "出勤",
+      "startTime": "09:00",
+      "endTime": "17:00",
+      "breakTime": 60,
+      "memo": "特別休暇"
+    },
+    "2027-01-03": {
+      "status": "出勤",
+      "startTime": "10:00",
+      "endTime": "20:00",
+      "breakTime": 60,
+      "memo": "9:45分開館予定"
+    },
+    "2027-01-04": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-05": {
+      "status": "出勤",
+      "startTime": "11:00",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-06": {
+      "status": "出勤",
+      "startTime": "11:00",
+      "endTime": "20:00",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-07": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-08": {
+      "status": "出勤",
+      "startTime": "10:00",
+      "endTime": "19:00",
+      "breakTime": 60,
+      "memo": "週次会議11:00~"
+    },
+    "2027-01-09": {
+      "status": "出勤",
+      "startTime": "11:00",
+      "endTime": "20:00",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-10": {
+      "status": "出勤",
+      "startTime": "11:00",
+      "endTime": "20:00",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-11": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-12": {
+      "status": "出勤",
+      "startTime": "11:00",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-13": {
+      "status": "出勤",
+      "startTime": "11:00",
+      "endTime": "20:00",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-14": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-15": {
+      "status": "出勤",
+      "startTime": "10:00",
+      "endTime": "19:00",
+      "breakTime": 60,
+      "memo": "週次会議11:00~"
+    },
+    "2027-01-16": {
+      "status": "出勤",
+      "startTime": "11:00",
+      "endTime": "20:00",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-17": {
+      "status": "出勤",
+      "startTime": "11:00",
+      "endTime": "20:00",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-18": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-19": {
+      "status": "出勤",
+      "startTime": "11:00",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-20": {
+      "status": "出勤",
+      "startTime": "11:00",
+      "endTime": "20:00",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-21": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-22": {
+      "status": "出勤",
+      "startTime": "10:00",
+      "endTime": "19:00",
+      "breakTime": 60,
+      "memo": "週次会議11:00~"
+    },
+    "2027-01-23": {
+      "status": "出勤",
+      "startTime": "11:00",
+      "endTime": "20:00",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-24": {
+      "status": "出勤",
+      "startTime": "11:00",
+      "endTime": "20:00",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-25": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-26": {
+      "status": "出勤",
+      "startTime": "11:00",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": "消防訓練9:00~"
+    },
+    "2027-01-27": {
+      "status": "出勤",
+      "startTime": "11:00",
+      "endTime": "20:00",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-28": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-29": {
+      "status": "出勤",
+      "startTime": "10:00",
+      "endTime": "19:00",
+      "breakTime": 60,
+      "memo": "週次会議11:00~"
+    },
+    "2027-01-30": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-31": {
+      "status": "出勤",
+      "startTime": "11:00",
+      "endTime": "20:00",
+      "breakTime": 60,
+      "memo": ""
+    }
+  },
+  "尾谷": {
+    "2027-01-01": {
+      "status": "出勤",
+      "startTime": "09:00",
+      "endTime": "17:00",
+      "breakTime": 60,
+      "memo": "特別休暇"
+    },
+    "2027-01-02": {
+      "status": "出勤",
+      "startTime": "09:00",
+      "endTime": "17:00",
+      "breakTime": 60,
+      "memo": "特別休暇"
+    },
+    "2027-01-03": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-04": {
+      "status": "出勤",
+      "startTime": "11:00",
+      "endTime": "20:00",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-05": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-06": {
+      "status": "出勤",
+      "startTime": "09:30",
+      "endTime": "17:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-07": {
+      "status": "出勤",
+      "startTime": "11:00",
+      "endTime": "20:00",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-08": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-09": {
+      "status": "出勤",
+      "startTime": "09:30",
+      "endTime": "18:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-10": {
+      "status": "出勤",
+      "startTime": "09:30",
+      "endTime": "18:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-11": {
+      "status": "出勤",
+      "startTime": "11:00",
+      "endTime": "20:00",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-12": {
+      "status": "出勤",
+      "startTime": "10:00",
+      "endTime": "11:00",
+      "breakTime": 60,
+      "memo": "識学(尾谷/成田)10:00~11:00"
+    },
+    "2027-01-13": {
+      "status": "出勤",
+      "startTime": "09:30",
+      "endTime": "17:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-14": {
+      "status": "出勤",
+      "startTime": "10:00",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-15": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-16": {
+      "status": "出勤",
+      "startTime": "09:30",
+      "endTime": "18:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-17": {
+      "status": "出勤",
+      "startTime": "09:30",
+      "endTime": "18:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-18": {
+      "status": "出勤",
+      "startTime": "11:00",
+      "endTime": "20:00",
+      "breakTime": 60,
+      "memo": "消防訓練9:00~"
+    },
+    "2027-01-19": {
+      "status": "出勤",
+      "startTime": "10:00",
+      "endTime": "11:00",
+      "breakTime": 60,
+      "memo": "識学(尾谷/成田)10:00~11:00"
+    },
+    "2027-01-20": {
+      "status": "出勤",
+      "startTime": "09:30",
+      "endTime": "17:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-21": {
+      "status": "出勤",
+      "startTime": "09:30",
+      "endTime": "19:00",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-22": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-23": {
+      "status": "出勤",
+      "startTime": "09:30",
+      "endTime": "18:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-24": {
+      "status": "出勤",
+      "startTime": "09:30",
+      "endTime": "18:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-25": {
+      "status": "出勤",
+      "startTime": "11:00",
+      "endTime": "20:00",
+      "breakTime": 60,
+      "memo": "ZEISS研修"
+    },
+    "2027-01-26": {
+      "status": "出勤",
+      "startTime": "10:00",
+      "endTime": "11:00",
+      "breakTime": 60,
+      "memo": "消防訓練9:00~ / 識学(尾谷/成田)10:00~11:00"
+    },
+    "2027-01-27": {
+      "status": "出勤",
+      "startTime": "09:30",
+      "endTime": "17:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-28": {
+      "status": "出勤",
+      "startTime": "10:00",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-29": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-30": {
+      "status": "出勤",
+      "startTime": "09:30",
+      "endTime": "18:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-31": {
+      "status": "出勤",
+      "startTime": "09:30",
+      "endTime": "18:30",
+      "breakTime": 60,
+      "memo": ""
+    }
+  },
+  "成田": {
+    "2027-01-01": {
+      "status": "出勤",
+      "startTime": "09:00",
+      "endTime": "17:00",
+      "breakTime": 60,
+      "memo": "特別休暇"
+    },
+    "2027-01-02": {
+      "status": "出勤",
+      "startTime": "09:00",
+      "endTime": "17:00",
+      "breakTime": 60,
+      "memo": "特別休暇"
+    },
+    "2027-01-03": {
+      "status": "出勤",
+      "startTime": "11:30",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": "9:45分開館予定"
+    },
+    "2027-01-04": {
+      "status": "出勤",
+      "startTime": "11:30",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-05": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-06": {
+      "status": "出勤",
+      "startTime": "11:30",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-07": {
+      "status": "出勤",
+      "startTime": "11:30",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-08": {
+      "status": "出勤",
+      "startTime": "11:30",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": "週次会議11:00~"
+    },
+    "2027-01-09": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-10": {
+      "status": "出勤",
+      "startTime": "11:30",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-11": {
+      "status": "出勤",
+      "startTime": "11:30",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-12": {
+      "status": "出勤",
+      "startTime": "10:00",
+      "endTime": "11:00",
+      "breakTime": 60,
+      "memo": "識学(尾谷/成田)10:00~11:00"
+    },
+    "2027-01-13": {
+      "status": "出勤",
+      "startTime": "12:30",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-14": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-15": {
+      "status": "出勤",
+      "startTime": "11:30",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": "週次会議11:00~"
+    },
+    "2027-01-16": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-17": {
+      "status": "出勤",
+      "startTime": "11:30",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-18": {
+      "status": "出勤",
+      "startTime": "11:30",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": "消防訓練9:00~"
+    },
+    "2027-01-19": {
+      "status": "出勤",
+      "startTime": "10:00",
+      "endTime": "11:00",
+      "breakTime": 60,
+      "memo": "識学(尾谷/成田)10:00~11:00"
+    },
+    "2027-01-20": {
+      "status": "出勤",
+      "startTime": "12:30",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-21": {
+      "status": "出勤",
+      "startTime": "11:00",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-22": {
+      "status": "出勤",
+      "startTime": "11:30",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": "週次会議11:00~"
+    },
+    "2027-01-23": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-24": {
+      "status": "出勤",
+      "startTime": "11:30",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-25": {
+      "status": "出勤",
+      "startTime": "11:30",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": "ZEISS研修"
+    },
+    "2027-01-26": {
+      "status": "出勤",
+      "startTime": "10:00",
+      "endTime": "11:00",
+      "breakTime": 60,
+      "memo": "消防訓練9:00~ / 識学(尾谷/成田)10:00~11:00"
+    },
+    "2027-01-27": {
+      "status": "出勤",
+      "startTime": "11:30",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-28": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-29": {
+      "status": "出勤",
+      "startTime": "11:30",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": "週次会議11:00~"
+    },
+    "2027-01-30": {
+      "status": "出勤",
+      "startTime": "11:30",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-31": {
+      "status": "出勤",
+      "startTime": "11:30",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": ""
+    }
+  },
+  "中谷": {
+    "2027-01-01": {
+      "status": "出勤",
+      "startTime": "09:00",
+      "endTime": "17:00",
+      "breakTime": 60,
+      "memo": "特別休暇"
+    },
+    "2027-01-02": {
+      "status": "出勤",
+      "startTime": "09:00",
+      "endTime": "17:00",
+      "breakTime": 60,
+      "memo": "特別休暇"
+    },
+    "2027-01-03": {
+      "status": "出勤",
+      "startTime": "09:30",
+      "endTime": "18:30",
+      "breakTime": 60,
+      "memo": "9:45分開館予定"
+    },
+    "2027-01-04": {
+      "status": "出勤",
+      "startTime": "09:30",
+      "endTime": "18:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-05": {
+      "status": "出勤",
+      "startTime": "09:30",
+      "endTime": "19:00",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-06": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-07": {
+      "status": "出勤",
+      "startTime": "09:30",
+      "endTime": "17:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-08": {
+      "status": "出勤",
+      "startTime": "09:30",
+      "endTime": "18:30",
+      "breakTime": 60,
+      "memo": "週次会議11:00~"
+    },
+    "2027-01-09": {
+      "status": "出勤",
+      "startTime": "11:30",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-10": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-11": {
+      "status": "出勤",
+      "startTime": "09:30",
+      "endTime": "18:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-12": {
+      "status": "出勤",
+      "startTime": "09:30",
+      "endTime": "19:00",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-13": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-14": {
+      "status": "出勤",
+      "startTime": "09:30",
+      "endTime": "19:00",
+      "breakTime": 60,
+      "memo": "識学(平谷)10:00~11:00"
+    },
+    "2027-01-15": {
+      "status": "出勤",
+      "startTime": "09:30",
+      "endTime": "18:30",
+      "breakTime": 60,
+      "memo": "週次会議11:00~"
+    },
+    "2027-01-16": {
+      "status": "出勤",
+      "startTime": "11:30",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-17": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-18": {
+      "status": "出勤",
+      "startTime": "08:30",
+      "endTime": "17:30",
+      "breakTime": 60,
+      "memo": "消防訓練9:00~"
+    },
+    "2027-01-19": {
+      "status": "出勤",
+      "startTime": "09:30",
+      "endTime": "18:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-20": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-21": {
+      "status": "出勤",
+      "startTime": "10:00",
+      "endTime": "11:00",
+      "breakTime": 60,
+      "memo": "識学(平谷)10:00~11:00"
+    },
+    "2027-01-22": {
+      "status": "出勤",
+      "startTime": "09:30",
+      "endTime": "18:30",
+      "breakTime": 60,
+      "memo": "週次会議11:00~"
+    },
+    "2027-01-23": {
+      "status": "出勤",
+      "startTime": "11:30",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-24": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-25": {
+      "status": "出勤",
+      "startTime": "09:30",
+      "endTime": "18:30",
+      "breakTime": 60,
+      "memo": "ZEISS研修"
+    },
+    "2027-01-26": {
+      "status": "出勤",
+      "startTime": "08:30",
+      "endTime": "19:00",
+      "breakTime": 60,
+      "memo": "消防訓練9:00~"
+    },
+    "2027-01-27": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-28": {
+      "status": "出勤",
+      "startTime": "09:30",
+      "endTime": "19:00",
+      "breakTime": 60,
+      "memo": "識学(平谷)10:00~11:00"
+    },
+    "2027-01-29": {
+      "status": "出勤",
+      "startTime": "09:30",
+      "endTime": "18:30",
+      "breakTime": 60,
+      "memo": "週次会議11:00~"
+    },
+    "2027-01-30": {
+      "status": "出勤",
+      "startTime": "11:30",
+      "endTime": "20:30",
+      "breakTime": 60,
+      "memo": ""
+    },
+    "2027-01-31": {
+      "status": "休日",
+      "startTime": "",
+      "endTime": "",
+      "breakTime": 60,
+      "memo": ""
+    }
+  }
+}
