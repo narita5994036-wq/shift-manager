@@ -2998,9 +2998,7 @@ function CalendarView({ year, month, daysInMonth, firstDow, shifts, onDayClick, 
           const isEarly     = !isLate && shiftMins !== null && shiftMins < 10 * 60;
           const isLate2P    = isLate && shiftMins === 11 * 60;
           const isMid       = shiftMins !== null && !isEarly && !isLate;
-          const remoteHours = (isRemote && data?.startTime && data?.endTime) ? calcHours(data.startTime, data.endTime, data.breakTime ?? 60) : null;
-          const isShikigaku = isRemote && remoteHours !== null && remoteHours <= 2 && !!data?.memo && data.memo.includes("識学");
-          const barColor = isOff ? "#ddd" : isShikigaku ? "#c9780f" : isRemote ? "#8e6fc9" : isEarly ? "#c9a84c" : isLate2P ? "#1d7a6e" : isLate ? "#2d6a4f" : isMid ? "#4c7ab5" : data ? "#888" : "#eee";
+          const barColor = isOff ? "#ddd" : isRemote ? "#c9780f" : isEarly ? "#c9a84c" : isLate2P ? "#1d7a6e" : isLate ? "#2d6a4f" : isMid ? "#4c7ab5" : data ? "#888" : "#eee";
           // 同じ日に出勤している他メンバー
           const sameDay = Object.entries(allShifts)
             .filter(([, ms]) => ms[k]?.status === "出勤")
