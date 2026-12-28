@@ -3068,7 +3068,9 @@ function ListView({ year, month, daysInMonth, shifts, onDayClick, selectMode, se
   MEMBERS.forEach(m => { allData[m] = m === member ? shifts : (allShifts[m] || {}); });
 
   const shiftType = data => {
-    if (!data || data.status !== "出勤" || !data.startTime) return null;
+    if (!data) return null;
+    if (data.status === "リモート出勤") return "リモ";
+    if (data.status !== "出勤" || !data.startTime) return null;
     const [sh, sm] = data.startTime.split(":").map(Number);
     const startMins = sh * 60 + sm;
     if (data.endTime) {
@@ -3426,6 +3428,7 @@ const DRAFT_COLORS = {
   "遅":  { bg: "#efffef", text: "#2d6a4f", time: "11:30-20:30" },
   "遅2": { bg: "#eafcf8", text: "#1d7a6e", time: "11:00-20:30" }, // 2人体制
   "休":  { bg: "#f5f4f2", text: "#bbb",    time: "" },
+  "リモ": { bg: "#fdf0e0", text: "#c9780f", time: "" },
 };
 const DRAFT_H_PER_DAY = 8;   // 9時間 − 1時間休憩
 const DRAFT_MAX_H     = 190; // 残業10h上限
