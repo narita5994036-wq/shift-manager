@@ -1433,11 +1433,11 @@ function ShiftManager() {
                 <div style={{ marginBottom: 20 }}>
                   <label style={labelSm}>Status</label>
                   <div style={{ display: "flex", border: "1px solid #e0dedd" }}>
-                    {["出勤", "休日"].map((s, i) => (
+                    {["出勤", "リモート出勤", "休日"].map((s, i) => (
                       <button key={s} onClick={() => setEditData({ ...editData, status: s })} style={{
                         flex: 1, padding: "10px 0", background: editData.status === s ? "#111" : "#fff",
-                        border: "none", borderRight: i === 0 ? "1px solid #e0dedd" : "none",
-                        cursor: "pointer", fontSize: 11, letterSpacing: 2, textTransform: "uppercase",
+                        border: "none", borderRight: i < 2 ? "1px solid #e0dedd" : "none",
+                        cursor: "pointer", fontSize: s === "リモート出勤" ? 9 : 11, letterSpacing: s === "リモート出勤" ? 1 : 2, textTransform: "uppercase",
                         color: editData.status === s ? "#fff" : "#aaa", transition: "all 0.15s"
                       }}>{s}</button>
                     ))}
@@ -1461,7 +1461,7 @@ function ShiftManager() {
                   </div>
                 )}
 
-                {editData.status === "出勤" && (
+                {(editData.status === "出勤" || editData.status === "リモート出勤") && (
                   <div style={{ display: "flex", gap: 12, marginBottom: 16 }}>
                     {[["開始", "startTime"], ["終了", "endTime"]].map(([label, key]) => (
                       <div key={key} style={{ flex: 1 }}>
@@ -1484,7 +1484,7 @@ function ShiftManager() {
                   </div>
                 )}
 
-                {editData.status === "出勤" && (
+                {(editData.status === "出勤" || editData.status === "リモート出勤") && (
                   <div style={{ marginBottom: 20 }}>
                     <label style={labelSm}>休憩</label>
                     <div style={{ display: "flex", border: "1px solid #e0dedd", marginBottom: 6 }}>
@@ -1510,7 +1510,7 @@ function ShiftManager() {
                   </div>
                 )}
 
-                {editData.status === "出勤" && editData.startTime && editData.endTime && (() => {
+                {(editData.status === "出勤" || editData.status === "リモート出勤") && editData.startTime && editData.endTime && (() => {
                   const h = calcHours(editData.startTime, editData.endTime, editData.breakTime ?? 60);
                   return h ? (
                     <div style={{ display: "flex", alignItems: "center", marginBottom: 20, padding: "10px 12px", background: "#f5f4f2", borderLeft: "2px solid #111" }}>
@@ -2988,7 +2988,9 @@ function CalendarView({ year, month, daysInMonth, firstDow, shifts, onDayClick, 
           const dow = (firstDow + day - 1) % 7;
           const k = dateKey(year, month, day);
           const data = shifts[k];
-          const isOff = !data || data.status === "休日";
+          const isSpecialLeave = !!data?.memo && (data.memo.includes("特別休暇") || data.memo.includes("有給休暇"));
+          const isOff = !data || data.status === "休日" || isSpecialLeave;
+          const isRemote = !isOff && data?.status === "リモート出勤";
           const isToday = year === todayY && month === todayM && day === todayD;
           const shiftMins = (!isOff && data?.startTime) ? (() => { const [h,m] = data.startTime.split(":").map(Number); return h*60+m; })() : null;
           const endMins   = (!isOff && data?.endTime)   ? (() => { const [h,m] = data.endTime.split(":").map(Number);   return h*60+m; })() : null;
@@ -2996,7 +2998,9 @@ function CalendarView({ year, month, daysInMonth, firstDow, shifts, onDayClick, 
           const isEarly     = !isLate && shiftMins !== null && shiftMins < 10 * 60;
           const isLate2P    = isLate && shiftMins === 11 * 60;
           const isMid       = shiftMins !== null && !isEarly && !isLate;
-          const barColor = isOff ? "#ddd" : isEarly ? "#c9a84c" : isLate2P ? "#1d7a6e" : isLate ? "#2d6a4f" : isMid ? "#4c7ab5" : data ? "#888" : "#eee";
+          const remoteHours = (isRemote && data?.startTime && data?.endTime) ? calcHours(data.startTime, data.endTime, data.breakTime ?? 60) : null;
+          const isShikigaku = isRemote && remoteHours !== null && remoteHours <= 2 && !!data?.memo && data.memo.includes("識学");
+          const barColor = isOff ? "#ddd" : isShikigaku ? "#c9780f" : isRemote ? "#8e6fc9" : isEarly ? "#c9a84c" : isLate2P ? "#1d7a6e" : isLate ? "#2d6a4f" : isMid ? "#4c7ab5" : data ? "#888" : "#eee";
           // 同じ日に出勤している他メンバー
           const sameDay = Object.entries(allShifts)
             .filter(([, ms]) => ms[k]?.status === "出勤")
